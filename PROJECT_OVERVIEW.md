@@ -1,31 +1,31 @@
 # 📖 Heartful — School Diary App
 
-เอกสารนี้อธิบายภาพรวมของ Heartful ครอบคลุมสถาปัตยกรรม โครงสร้างโค้ด ฐานข้อมูล และขั้นตอนการใช้งานของนักเรียนและครูแนะแนว
+This guide describes Heartful's architecture, code layout, data model, and workflows for students and school counselors.
 
 ---
 
-## 1. 🎯 ภาพรวมและเป้าหมายของโปรเจกต์ (Project Concept)
+## 1. 🎯 Project concept
 
-**HEARTFUL** คือเว็บแอปพลิเคชัน **"ไดอารี่สุขภาวะและดูแลใจสำหรับนักเรียน"** (School Wellness Diary)
-- **สำหรับนักเรียน (Student):** บันทึกสุขภาวะประจำวันใน 3 หมวด (กาย - ใจ - สังคม/ความสัมพันธ์), สะสม Streak รายวัน, บันทึกเรื่องราวดีๆ ลงในโหลความรู้สึก (Jar of Gratitude), และมีช่องทางส่งสัญญาณขอคุยกับครูแนะแนวอย่างปลอดภัย
-- **สำหรับครูแนะแนว / ผู้ดูแล (Teacher / Counselor):** Dashboard ดูสถิติการส่งไดอารี่รายวัน สถิติแยกตามห้องเรียน พฤติกรรมสุขภาพรวม และระบบตรวจจับนักเรียนกลุ่มเสี่ยง (At-Risk Students) ที่ขาดบันทึกติดต่อกันเกิน 3 วัน หรือส่งสัญญาณขอความช่วยเหลือ
+**Heartful** is a school wellness diary and counselor dashboard.
+- **Students:** Check in across physical, emotional, and social well-being, keep a daily streak, save positive moments in a gratitude jar, and request a private conversation with a counselor.
+- **Counselors:** Review daily participation, classroom summaries, wellness trends, and follow-up flags for missed entries or counseling requests.
 
 ---
 
 ## 2. 🛠️ Tech Stack & Dependencies
 
-| Layer | Technology | รายละเอียด |
+| Layer | Technology | Details |
 |---|---|---|
 | **Framework** | Next.js 16.2.1 (App Router) | React Server & Client Components, Dynamic Routes, Route Handlers |
 | **UI / Library** | React 19.2.4 + TypeScript 5 | React Hook Forms/State, Full Type-Safe interfaces |
-| **Styling** | Tailwind CSS v4 + Vanilla CSS | ธีม Warm Pastel (โทนอบอุ่น เข้าถึงง่าย สบายตา สไตล์สมุดบันทึก) |
+| **Styling** | Tailwind CSS v4 and CSS | Warm pastel styling inspired by a paper diary |
 | **Backend & DB** | Supabase (@supabase/ssr, @supabase/supabase-js) | PostgreSQL, Supabase Auth, Row Level Security (RLS) |
-| **Sound Engine** | Web Audio API (`lib/sound.ts`) | สังเคราะห์เสียง Effect (Click, Pop, Chime, Fanfare) ในตัว 100% ไม่ต้องโหลดไฟล์ |
-| **Timezone** | Asia/Bangkok (`lib/date.ts`) | จัดการ Timezone ประเทศไทยสำหรับวันตัดรอบบันทึกไดอารี่ |
+| **Sound** | Web Audio API (`lib/sound.ts`) | Synthesized clicks, pops, chimes, and fanfares |
+| **Timezone** | Asia/Bangkok (`lib/date.ts`) | Determines the local date for diary submissions |
 
 ---
 
-## 3. 📂 โครงสร้างโฟลเดอร์และไฟล์สำคัญ (Project Structure)
+## 3. 📂 Project structure
 
 ```text
 school-diary-app/
@@ -34,162 +34,162 @@ school-diary-app/
 │   ├── page.tsx                      # Landing / Home Interactive Showcase
 │   ├── globals.css                   # Global Tailwind CSS + Design Tokens
 │   ├── login/
-│   │   └── page.tsx                  # หน้าเข้าสู่ระบบและสมัครสมาชิก (Student & Teacher Auth)
+│   │   └── page.tsx                  # Sign-in and registration
 │   ├── diary/
-│   │   └── page.tsx                  # หน้าหลักบันทึกไดอารี่ของนักเรียน (Interactive Wizard Flow)
+│   │   └── page.tsx                  # Student check-in wizard
 │   ├── teacher/
-│   │   └── page.tsx                  # Teacher Dashboard (Overview, ห้องเรียน, กลุ่มเสี่ยง, สถิติ)
+│   │   └── page.tsx                  # Counselor dashboard and classroom summaries
 │   └── api/
 │       └── auth/
-│           ├── teacher-login/route.ts   # Secure Login ครู (ตรวจสอบ Password + ฝัง HttpOnly Cookie)
-│           ├── teacher-logout/route.ts  # Logout ครู (ลบ Session Cookie)
-│           └── teacher-me/route.ts      # ตรวจสอบสถานะ Session ของครู
+│           ├── teacher-login/route.ts   # Teacher login and session cookie
+│           ├── teacher-logout/route.ts  # Clear the teacher session
+│           └── teacher-me/route.ts      # Read the teacher session status
 ├── components/
-│   ├── diary/                        # คอมโพเนนต์ของไดอารี่นักเรียน
-│   │   ├── CheckItem.tsx             # ปุ่มติ๊กถูกข้อพฤติกรรม (มี Micro-animation)
-│   │   ├── MoodChecker.tsx           # ตัวเลือกอารมณ์
-│   │   ├── SectionHeader.tsx         # หัวข้อหมวด กาย/ใจ/สังคม
-│   │   ├── SleepSlider.tsx           # ตัวเลือกชั่วโมงนอน
-│   │   ├── StepsPicker.tsx           # ตัวเลือกจำนวนก้าว
-│   │   ├── VeggiePicker.tsx          # ตัวเลือกการทานผักผลไม้
-│   │   ├── SugarSlider.tsx           # สไลเดอร์ลดหวาน
-│   │   ├── WaterSlider.tsx           # ตัวเลือกการดื่มน้ำ
-│   │   ├── MeditationSlider.tsx      # ตัวเลือกการฝึกสมาธิ
-│   │   ├── SocialSlider.tsx          # ตัวเลือกลดโซเชียล
-│   │   └── StreakResult.tsx          # หน้าฉลองผลลัพธ์ประจำวัน + กองไฟ Streak + กราฟ 7 วัน
-│   ├── moodpics/                     # SVG Illustrations อารมณ์ 12 แบบ (happy, calm, sad, etc.)
-│   └── ui/                           # UI ทั่วไป
-│       ├── Mascot.tsx                # ตัวการ์ตูน Mascot อารมณ์เปลี่ยนสี/หน้าตาตามสถานะ
-│       └── HeartMeter.tsx            # เกจวัดระดับหัวใจ/พลังงาน
+│   ├── diary/                        # Student diary components
+│   │   ├── CheckItem.tsx             # Animated check item
+│   │   ├── MoodChecker.tsx           # Mood picker
+│   │   ├── SectionHeader.tsx         # Wellness category heading
+│   │   ├── SleepSlider.tsx           # Sleep duration slider
+│   │   ├── StepsPicker.tsx           # Step-count picker
+│   │   ├── VeggiePicker.tsx          # Fruit and vegetable picker
+│   │   ├── SugarSlider.tsx           # Sugar intake slider
+│   │   ├── WaterSlider.tsx           # Water intake slider
+│   │   ├── MeditationSlider.tsx      # Meditation slider
+│   │   ├── SocialSlider.tsx          # Social media use slider
+│   │   └── StreakResult.tsx          # Streak celebration and seven-day chart
+│   ├── moodpics/                     # SVG mood illustrations
+│   └── ui/                           # Shared UI components
+│       ├── Mascot.tsx                # State-aware mascot
+│       └── HeartMeter.tsx            # Heart and energy meter
 ├── lib/
 │   ├── supabase.ts                   # Supabase Browser Client
-│   ├── supabase-diary.ts             # Service Functions สำหรับนักเรียน (บันทึกไดอารี่, โหลข้อความ, Streak)
-│   ├── supabase-teacher.ts           # Service Functions สำหรับครู (ดึงข้อมูลสถิติ, รายห้อง, กลุ่มเสี่ยง)
-│   ├── date.ts                       # Helper วันที่และ Timezone Asia/Bangkok
+│   ├── supabase-diary.ts             # Diary, gratitude jar, and streak data access
+│   ├── supabase-teacher.ts           # Counselor statistics and follow-up data access
+│   ├── date.ts                       # Bangkok date helpers
 │   ├── sound.ts                      # Web Audio API Sound Effects
-│   ├── localStorage.ts               # LocalStorage Helper (สำรองกรณี Offline)
-│   └── schema.sql                    # SQL Migration Script สำหรับรันบน Supabase
-├── middleware.ts                     # Next.js Route Guard (ตรวจสอบ Session นักเรียน/ครู และ Redirect)
+│   ├── localStorage.ts               # Local storage fallback
+│   └── schema.sql                    # Supabase SQL schema and migrations
+├── middleware.ts                     # Authentication and route redirects
 ├── types/
-│   └── database.ts                   # TypeScript Interfaces สำหรับ Models ทั้งหมดในระบบ
-├── scripts/                          # Script สำหรับ Setup/Fix Database และ Seed User ครู
-└── PROJECT_OVERVIEW.md               # [ไฟล์นี้] คู่มือภาพรวมโปรเจกต์
+│   └── database.ts                   # TypeScript database interfaces
+├── scripts/                          # Database setup and seed scripts
+└── PROJECT_OVERVIEW.md               # Project overview and architecture
 ```
 
 ---
 
-## 4. 🔐 ระบบสิทธิ์และการยืนยันตัวตน (Auth & Route Guards)
+## 4. 🔐 Authentication and route guards
 
-### 4.1 บทบาทผู้ใช้ (Roles)
+### 4.1 Roles
 1. **Student (`student`):**
-   - สมัคร/ล็อกอินด้วยรหัสนักเรียน เช่น `12345` (ระบบแปลงเป็น `{studentId}@heartful.school` ใน Supabase Auth)
-   - ข้อมูลโปรไฟล์เก็บในตาราง `profiles` (ชื่อ, ชั้น, ห้อง, เลขที่, streak, total_points)
-   - เข้าถึงหน้า `/diary`
+   - Register or sign in with a student ID. Supabase Auth uses the corresponding application-generated email.
+   - The `profiles` table stores the student's name, grade, classroom, number, streak, and points.
+   - Student accounts access `/diary`.
 2. **Teacher (`teacher`):**
-   - เข้าสู่ระบบผ่านแท็บครูด้วย Username/Password ที่กำหนดใน `.env.local` (`TEACHER_USERNAME`, `TEACHER_PASSWORD`)
-   - ได้รับ Session แบบ Secure HTTP-Only Cookie (`teacher_session=authenticated`)
-   - มีระบบป้องกัน Brute-force Lockout เมื่อใส่ผิดเกินจำนวนครั้ง
-   - เข้าถึงหน้า `/teacher`
+   - Sign in through the teacher tab using the configured teacher credentials.
+   - The server issues an HttpOnly teacher session cookie.
+   - Repeated failed attempts trigger a temporary lockout.
+   - Counselor accounts access `/teacher`.
 
 ### 4.2 Middleware Route Guard (`middleware.ts`)
-- `/` ➡️ ถ้ายังไม่ล็อกอิน ส่งไป `/login` ถ้าล็อกอินแล้วส่งไป `/diary` (นักเรียน) หรือ `/teacher` (ครู)
-- `/diary/*` ➡️ อนุญาตเฉพาะผู้ใช้ที่ผ่านการยืนยันตัวตน (นักเรียน/ครู)
-- `/teacher/*` ➡️ อนุญาตเฉพาะผู้ใช้ที่มีสถานะ `role === 'teacher'` เท่านั้น ถ้านักเรียนเข้าจะถูก Redirect ไป `/diary`
-- `/login` ➡️ ถ้าล็อกอินอยู่แล้ว จะ Redirect ไปยังหน้าประจำ Role ของตนเองทันที
+- `/` redirects unauthenticated visitors to `/login` and signed-in users to their role's home page.
+- `/diary/*` requires an authenticated session.
+- `/teacher/*` requires the teacher role. Students are redirected to `/diary`.
+- `/login` redirects signed-in users to the appropriate home page.
 
 ---
 
-## 5. 🗄️ ฐานข้อมูลและโครงสร้างข้อมูล (Database & Schema)
+## 5. 🗄️ Database schema
 
-### 5.1 ตารางหลัก (Tables)
+### 5.1 Tables
 1. **`profiles`**:
    - `id` (uuid, primary key, references auth.users)
    - `student_id` (text, unique)
-   - `full_name`, `room` (เช่น "ม.4/2"), `student_number` (int), `role` ('student' | 'teacher')
+   - `full_name`, `room` (classroom identifier), `student_number` (integer), and `role` (student or teacher).
    - `total_points`, `streak`, `last_diary_date`, `created_at`
 2. **`diary_entries`**:
    - `id` (uuid, primary key), `user_id` (references profiles), `date` (YYYY-MM-DD)
-   - **กาย (Body):** `mood`, `sleep_level`, `sleep_pts`, `steps_level`, `steps_pts`, `ate_vegetables`, `veggie_meals`, `reduced_sugar`, `sugar_level`, `sugar_pts`, `drank_water`, `water_glasses`, `water_pts`, `body_pts`
-   - **ใจ (Mind):** `concerns` (text array), `observed_emotions`, `limited_social_media`, `meditated`, `gratitude_text`, `mind_pts`
-   - **สังคม/ความสัมพันธ์ (Social):** `need_counselor` (boolean), `time_with_loved`, `helped_others`, `tidied_space`, `expressed_opinion`, `social_pts`
-   - **สรุป:** `total_pts`, `is_complete` (คะแนนครบตามเกณฑ์)
+   - **Body:** `mood`, `sleep_level`, `sleep_pts`, `steps_level`, `steps_pts`, `ate_vegetables`, `veggie_meals`, `reduced_sugar`, `sugar_level`, `sugar_pts`, `drank_water`, `water_glasses`, `water_pts`, `body_pts`
+   - **Mind:** `concerns` (text array), `observed_emotions`, `limited_social_media`, `meditated`, `gratitude_text`, `mind_pts`
+   - **Social:** `need_counselor` (boolean), `time_with_loved`, `helped_others`, `tidied_space`, `expressed_opinion`, `social_pts`
+   - **Summary:** `total_pts` and `is_complete`.
 3. **`jar_notes`**:
-   - บันทึกเรื่องราวดีๆ ขอบคุณ หรือระบายความรู้สึก (`id`, `user_id`, `content`, `mood`, `created_at`)
+   - Stores gratitude entries and reflections with `id`, `user_id`, `content`, `mood`, and `created_at`.
 
 ### 5.2 Views & Helper Functions
-- `is_teacher()`: Security Definer function ตรวจสอบสิทธิ์ครู ป้องกัน RLS Recursion
-- `at_risk_students` (View): ดึงนักเรียนที่ไม่มีบันทึกไดอารี่ติดต่อกัน $\ge 3$ วัน
-- `handle_new_user()`: Auth Trigger สร้าง record ใน `profiles` ทันทีที่สมัครสมาชิกผ่าน Supabase Auth
+- `is_teacher()`: A security-definer function for checking counselor permissions without recursive RLS evaluation.
+- `at_risk_students`: A view for follow-up when students miss three or more consecutive diary days.
+- `handle_new_user()`: Creates a profile when a user signs up through Supabase Auth.
 
 ---
 
-## 6. 🚀 กระบวนการทำงานของฟีเจอร์หลัก (Key User Flows)
+## 6. 🚀 Main workflows
 
-### Flow ที่ 1: การบันทึกไดอารี่นักเรียน (`/diary`)
+### Student diary (`/diary`)
 ```mermaid
 flowchart LR
-    A[เลือกอารมณ์ประจำวัน 12 แบบ] --> B[Wizard ขั้นที่ 1: ดูแลกาย]
-    B --> C[Wizard ขั้นที่ 2: ดูแลใจ & ขอบคุณ 3 อย่าง]
-    C --> D[Wizard ขั้นที่ 3: คนรอบข้าง & สัญญาณใจครู]
-    D --> E[บันทึกลง Supabase]
-    E --> F[หน้า Streak กองไฟฉลองความต่อเนื่อง]
+    A[Choose a mood] --> B[Physical wellness check-in]
+    B --> C[Emotional wellness and gratitude]
+    C --> D[Social check-in and counselor request]
+    D --> E[Save the entry to Supabase]
+    E --> F[Show streak and encouragement]
 ```
 
-1. **เลือกอารมณ์ (Tab 1):** กดเลือกอารมณ์จาก SVG สวยงาม 12 สไตล์ พร้อมเสียง Sound FX (Pop)
-2. **เช็คอินกาย (Tab 2 - Step 1):** การนอนหลับ, อาหาร/ผักผลไม้, การดื่มน้ำ, การขยับกาย/เดิน
-3. **เช็คอินใจ & ขอบคุณ (Tab 2 - Step 2):** กิจกรรมดูแลใจ (สังเกตอารมณ์/พักจอ/สมาธิ), 3 สิ่งดีๆ ที่รู้สึกขอบคุณ (3 Gratitudes), เรื่องที่กังวลใจ
-4. **เช็คอินสังคม & ครู (Tab 2 - Step 3):** กิจกรรมกับคนรอบข้าง (ใช้เวลากับคนที่รัก/ช่วยเหลือคนอื่น/จัดห้อง/กล้าพูด), ส่งสัญญาณขอคุยกับครูแนะแนว
-5. **โหลความรู้สึก & บันทึกของฉัน (Tab 3 & Tab 5):** 
-   - 🫙 *ข้อความในโหล (Jar Notes):* ข้อความดีๆ และความรู้สึกที่หยอดเก็บไว้
-   - 📝 *ไดอารี่สุขภาวะ (Daily Check-ins History):* ย้อนดูข้อมูลที่เคยกรอกในแต่ละวัน (อารมณ์, กาย, ใจ, สังคม, ขอบคุณ 3 อย่าง, กังวลใจ)
-6. **ฉลองความสำเร็จ (Tab 4):** แสดงไฟ Streak Animation และข้อความให้กำลังใจอย่างอบอุ่น (ไม่แสดงตัวเลขคะแนนแก่นักเรียน แต่คำนวณส่งให้ครูดูในแดชบอร์ด)
+1. **Mood:** Choose one of 12 illustrated moods.
+2. **Physical wellness:** Record sleep, food, hydration, and movement.
+3. **Emotional wellness:** Reflect on feelings, screen breaks, and meditation, then add gratitude entries or concerns.
+4. **Social wellness:** Record activities with others and optionally request a conversation with a counselor.
+5. **Gratitude jar and history:**
+   - **Jar notes:** Revisit saved positive moments and reflections.
+   - **Check-in history:** Review daily entries across all three wellness areas.
+6. **Streak:** View a progress animation and encouragement. The counselor dashboard shows scores separately.
 
 
 ---
 
-### Flow ที่ 2: ระบบครูแนะแนว (`/teacher`)
-- **แท็บ 1 (ภาพรวม):** ดูจำนวนนักเรียนทั้งหมด, จำนวนคนที่ส่งวันนี้, สัดส่วนคนที่ทำสมบูรณ์, จำนวนกลุ่มเสี่ยง
-- **แท็บ 2 (แยกห้องเรียน):** ดูความคืบหน้าการส่งแยกรายห้อง (เช่น ม.4/1, ม.4/2) พร้อม Progress Bar
-- **แท็บ 3 (แจ้งเตือนกลุ่มเสี่ยง):** ตารางแสดงนักเรียนที่ขาดส่งเกิน 3 วัน หรือนักเรียนที่ขอคุยกับครูแนะแนว พร้อมปุ่มติดต่อ/ประสานงาน
-- **แท็บ 4 (สถิติพฤติกรรม):** วิเคราะห์แนวโน้มสุขภาพของนักเรียน (นอนพอ, ดื่มน้ำ, กินผัก, ลดจอ)
+### Counselor dashboard (`/teacher`)
+- **Overview:** Total students, submissions today, completion, and follow-up flags.
+- **Classrooms:** Check-in progress by classroom.
+- **Follow-up:** Review missing entries and students who requested a conversation.
+- **Wellness trends:** Review class-level patterns in sleep, water intake, diet, and screen breaks.
 
 ---
 
 ## 7. 🎨 Design System & UI Guidelines
 
-- **Style:** Warm Pastel Aesthetic (กระดาษโน้ตละมุน ครีม น้ำตาลอ่อน เขียว Sage เหลือง Butter ชมพู Coral)
-- **CSS Framework:** Tailwind CSS v4 ร่วมกับ CSS Variables ใน `app/globals.css`
-- **SVG Mood Characters:** ไฟล์ไอคอนอารมณ์ 12 แบบถูกจัดเก็บใน `components/moodpics/*.svg`
+- **Style:** Warm pastel colors and a paper-diary aesthetic.
+- **Styling:** Tailwind CSS v4 and variables in `app/globals.css`.
+- **Mood illustrations:** 12 SVGs in `components/moodpics/`.
 - **Micro-Interactions:**
-  - คลิกปุ่ม/การ์ด มีเสียงประกอบจาก `lib/sound.ts`
-  - Streak Result มี Particle ดาว/หัวใจ และกองไฟลอยขึ้น
-  - การโหลดข้อมูลมี Skeleton และ Spinner สไตล์นุ่มนวล
+  - Click and card sounds use `lib/sound.ts`.
+  - The streak result includes a campfire and animated stars and hearts.
+  - Skeleton screens and spinners indicate loading.
 
 ---
 
-## 8. 💡 ข้อควรระวังในการดูแลระบบ (Implementation Notes)
+## 8. 💡 Implementation notes
 
 > [!IMPORTANT]
-> 1. **Timezone:** ต้องใช้วันที่ผ่าน helper `getBangkokDateString()` ใน [`lib/date.ts`](./lib/date.ts) เสมอ **ห้ามใช้** `new Date().toISOString().split('T')[0]` เพราะจะเจอปัญหาตัดวันผิดช่วงเวลา 00:00-06:59 น.
-> 2. **Next.js 16 + React 19:** ระวังเรื่อง Server Actions vs Client Components — หน้าระบบ Diary และ Teacher ใช้ Client Component (`'use client'`) จัดการ State และ Realtime interaction
-> 3. **Supabase Schema Migrations:** หากมีการเพิ่มฟิลด์ใหม่ใน `diary_entries` หรือ `profiles` ต้องอัปเดตไฟล์ [`lib/schema.sql`](./lib/schema.sql) และ [`types/database.ts`](./types/database.ts) ให้ตรงกันเสมอ
-> 4. **Teacher Authentication:** บัญชีครูทำงานผ่าน HttpOnly Cookie ที่ออกโดย [`app/api/auth/teacher-login/route.ts`](./app/api/auth/teacher-login/route.ts) และตรวจสอบใน [`middleware.ts`](./middleware.ts) อย่าลืมตั้งค่าตัวแปรใน `.env.local`
-> 5. **ห้ามใช้ Mock Data ใน Dashboard ครู:** ฟังก์ชันใน `lib/supabase-teacher.ts` ออกแบบมาให้อ่านข้อมูลจริงจากตาราง `profiles` และ `diary_entries` ทั้งหมด
+> 1. **Dates:** Use `getBangkokDateString()` in [`lib/date.ts`](./lib/date.ts). A UTC date can assign late-night Bangkok entries to the previous day.
+> 2. **Client state:** The diary and dashboard use client components for interactive state and updates.
+> 3. **Schema changes:** Keep [`lib/schema.sql`](./lib/schema.sql) and [`types/database.ts`](./types/database.ts) aligned.
+> 4. **Counselor sessions:** [The login route](./app/api/auth/teacher-login/route.ts) creates the session, and [middleware](./middleware.ts) guards the routes. Configure development credentials in `.env.local`.
+> 5. **Dashboard data:** `lib/supabase-teacher.ts` reads from `profiles` and `diary_entries`.
 
 ---
 
-## 9. ⚙️ คำสั่งที่ใช้บ่อย (Common Commands)
+## 9. ⚙️ Development commands
 
 ```bash
-# ติดตั้ง dependencies
+# Install dependencies
 npm install
 
-# รัน Development Server (พอร์ต 3000)
+# Start the development server on port 3000
 npm run dev
 
-# ตรวจสอบ Lint
+# Run lint checks
 npm run lint
 
-# ทดสอบ Build สำหรับ Production
+# Build for production
 npm run build
 ```
