@@ -1,6 +1,6 @@
-# 📖 HEARTFUL — School Diary App (Project Overview & AI Onboarding Guide)
+# 📖 Heartful — School Diary App
 
-เอกสารนี้สรุปภาพรวม สถาปัตยกรรม โครงสร้างโค้ด ฐานข้อมูล และกระบวนการทำงานทั้งหมดของโปรเจกต์ **HEARTFUL** เพื่อให้ AI หรือ Developer คนใหม่สามารถเข้าใจและเริ่มพัฒนาต่อได้ทันทีโดยไม่ต้องไล่โค้ดทั้งหมดใหม่
+เอกสารนี้อธิบายภาพรวมของ Heartful ครอบคลุมสถาปัตยกรรม โครงสร้างโค้ด ฐานข้อมูล และขั้นตอนการใช้งานของนักเรียนและครูแนะแนว
 
 ---
 
@@ -167,13 +167,13 @@ flowchart LR
 
 ---
 
-## 8. 💡 ข้อควรระวังและแนวทางปฏิบัติสำหรับ AI / Dev (Important Best Practices)
+## 8. 💡 ข้อควรระวังในการดูแลระบบ (Implementation Notes)
 
 > [!IMPORTANT]
-> 1. **Timezone:** ต้องใช้วันที่ผ่าน helper `getBangkokDateString()` ใน [`lib/date.ts`](file:///c:/Users/VICTUS/school-diary-app/lib/date.ts) เสมอ **ห้ามใช้** `new Date().toISOString().split('T')[0]` เพราะจะเจอปัญหาตัดวันผิดช่วงเวลา 00:00-06:59 น.
+> 1. **Timezone:** ต้องใช้วันที่ผ่าน helper `getBangkokDateString()` ใน [`lib/date.ts`](./lib/date.ts) เสมอ **ห้ามใช้** `new Date().toISOString().split('T')[0]` เพราะจะเจอปัญหาตัดวันผิดช่วงเวลา 00:00-06:59 น.
 > 2. **Next.js 16 + React 19:** ระวังเรื่อง Server Actions vs Client Components — หน้าระบบ Diary และ Teacher ใช้ Client Component (`'use client'`) จัดการ State และ Realtime interaction
-> 3. **Supabase Schema Migrations:** หากมีการเพิ่มฟิลด์ใหม่ใน `diary_entries` หรือ `profiles` ต้องอัปเดตไฟล์ [`lib/schema.sql`](file:///c:/Users/VICTUS/school-diary-app/lib/schema.sql) และ [`types/database.ts`](file:///c:/Users/VICTUS/school-diary-app/types/database.ts) ให้ตรงกันเสมอ
-> 4. **Teacher Authentication:** บัญชีครูทำงานผ่าน HttpOnly Cookie ที่ออกโดย [`app/api/auth/teacher-login/route.ts`](file:///c:/Users/VICTUS/school-diary-app/app/api/auth/teacher-login/route.ts) และตรวจสอบใน [`middleware.ts`](file:///c:/Users/VICTUS/school-diary-app/middleware.ts) อย่าลืมตั้งค่าตัวแปรใน `.env.local`
+> 3. **Supabase Schema Migrations:** หากมีการเพิ่มฟิลด์ใหม่ใน `diary_entries` หรือ `profiles` ต้องอัปเดตไฟล์ [`lib/schema.sql`](./lib/schema.sql) และ [`types/database.ts`](./types/database.ts) ให้ตรงกันเสมอ
+> 4. **Teacher Authentication:** บัญชีครูทำงานผ่าน HttpOnly Cookie ที่ออกโดย [`app/api/auth/teacher-login/route.ts`](./app/api/auth/teacher-login/route.ts) และตรวจสอบใน [`middleware.ts`](./middleware.ts) อย่าลืมตั้งค่าตัวแปรใน `.env.local`
 > 5. **ห้ามใช้ Mock Data ใน Dashboard ครู:** ฟังก์ชันใน `lib/supabase-teacher.ts` ออกแบบมาให้อ่านข้อมูลจริงจากตาราง `profiles` และ `diary_entries` ทั้งหมด
 
 ---
